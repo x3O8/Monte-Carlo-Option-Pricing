@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Option Pricing Results</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 16px; }
+    .metric { margin:8px 0; }
+    canvas { max-width: 1000px; height: 400px; }
+  </style>
+</head>
+<body>
+  <h2>Option Pricing — Predicted vs Actual</h2>
+  <div id="metrics"></div>
+  <canvas id="priceChart"></canvas>
+  <script>
+    // embedded JSON will be replaced server-side
+    const data = /*__EMBEDDED_JSON__*/;
+
+    // map data arrays
+    const labels = data.map(d => d.date || d.timestamp || "");
+    const actual = data.map(d => parseFloat(d.actualPrice));
+    const mc = data.map(d => parseFloat(d.mcPrice));
+    const bs = data.map(d => parseFloat(d.bsPrice));
+
+    // compute metrics
+    function mae(a, b) {
+      let s = 0; let n = 0;
+      for (let i=0;i<a.length;i++){
+        if (isFinite(a[i]) && isFinite(b[i])) { s += Math.abs(a[i]-b[i]); n++; }
+      }
+      return n? s/n : null;
+    }
+    function rmse(a,b) {
+      let s=0,n=0;
+      for(let i=0;i<a.length;i++){
+        if (isFinite(a[i]) && isFinite(b[i])) { let e=a[i]-b[i]; s+=e*e; n++; }
+      }
+      return n? Math.sqrt(s/n) : null;
+    }
+
+    const metricsHtml = `
+      <div class="metric"><strong>MC vs Actual MAE:</strong> ${mae(actual,mc)}</div>
+      <div class="metric"><strong>MC vs Actual RMSE:</strong> ${rmse(actual,mc)}</div>
+      <div class="metric"><strong>BS vs Actual MAE:</strong> ${mae(actual,bs)}</div>
+      <div class="metric"><strong>BS vs Actual RMSE:</strong> ${rmse(actual,bs)}</div>
+    `;
+    document.getElementById('metrics').innerHTML = metricsHtml;
+
+    const ctx = document.getElementById('priceChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          { label: 'Actual Price', data: actual, fill:false, tension:0.1 },
+          { label: 'MC Predicted', data: mc, fill:false, tension:0.1 },
+          { label: 'Black-Scholes', data: bs, fill:false, tension:0.1 }
+        ]
+      },
+      options: { responsive:true, maintainAspectRatio:false }
+    });
+  </script>
+</body>
+</html>
+

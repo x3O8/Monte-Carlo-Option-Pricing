@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Monte Carlo Results</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body{font-family: Arial, Helvetica, sans-serif; margin:20px;}
+    .summary{margin-bottom:20px;}
+    canvas{max-width:1000px;}
+  </style>
+</head>
+<body>
+  <h1>Monte Carlo Results - %%SYMBOL%%</h1>
+  <div class="summary">
+    <strong>Rows:</strong> %%ROWS%%<br/>
+    <strong>MC vs BS MAE:</strong> %%MC_VS_BS_MAE%% &nbsp; <strong>RMSE:</strong> %%MC_VS_BS_RMSE%%<br/>
+    <strong>MC vs Actual MAE:</strong> %%MC_VS_ACTUAL_MAE%% &nbsp; <strong>RMSE:</strong> %%MC_VS_ACTUAL_RMSE%%<br/>
+  </div>
+
+  <canvas id="priceChart" width="1000" height="400"></canvas>
+
+  <script>
+    // data placeholder replaced by ResultsWriter
+    const data = %%DATA_JSON%%;
+
+    const labels = data.map(d => d.date);
+    const actual = data.map(d => typeof d.actual === 'number' ? d.actual : NaN);
+    const mc = data.map(d => typeof d.mc === 'number' ? d.mc : NaN);
+    const bs = data.map(d => typeof d.bs === 'number' ? d.bs : NaN);
+
+    const ctx = document.getElementById('priceChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          { label: 'Actual', data: actual, fill:false, tension:0.2 },
+          { label: 'Monte Carlo', data: mc, fill:false, tension:0.2 },
+          { label: 'Black-Scholes', data: bs, fill:false, tension:0.2 }
+        ]
+      },
+      options: {
+        interaction: {mode:'index', intersect:false},
+        plugins: {
+          title: {display:true, text: 'Actual vs MC vs Black-Scholes'}
+        },
+        scales: {
+          x: { display:true, title:{display:true, text:'Date'} },
+          y: { display:true, title:{display:true, text:'Price'} }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+
